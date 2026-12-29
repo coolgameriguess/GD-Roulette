@@ -1,10 +1,10 @@
 #pragma once
 
-#include <functional>
 #include <queue>
 
 #include <Geode/utils/web.hpp>
-#include <Geode/loader/Event.hpp>
+#include <Geode/utils/async.hpp>
+#include <Geode/utils/function.hpp>
 
 #include "SingletonBase.hpp"
 
@@ -14,8 +14,8 @@ class WebRequestQueue : public SingletonBase<WebRequestQueue>
 public:
 	struct Request
 	{
-		geode::utils::web::WebTask webTask;
-		std::function<void(geode::utils::web::WebResponse*)> callback;
+		geode::utils::web::WebFuture future;
+		geode::Function<void(geode::utils::web::WebResponse)> callback;
 	};
 
 	void setSleepTime(std::uint64_t time) { m_sleep_time = time; }
@@ -30,4 +30,5 @@ public:
 private:
 	std::queue<Request> m_requests;
 	std::uint64_t m_sleep_time = 300;
+	bool m_is_running = false;
 };

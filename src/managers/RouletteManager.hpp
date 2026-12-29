@@ -2,6 +2,7 @@
 
 #include <atomic>
 
+#include <cocos2d.h>
 #include <Geode/Enums.hpp>
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
 

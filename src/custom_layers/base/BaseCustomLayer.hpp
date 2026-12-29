@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cocos2d.h>
 #include <Geode/cocos/layers_scenes_transitions_nodes/CCLayer.h>
 #include <Geode/cocos/cocoa/CCObject.h>
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
@@ -10,7 +11,7 @@ public:
 	bool init(const char*);
 
 	virtual void onClose(cocos2d::CCObject*) = 0;
-	virtual void keyDown(cocos2d::enumKeyCodes) override;
+	virtual void keyDown(cocos2d::enumKeyCodes, double) override;
 	virtual void keyBackClicked() override;
 
 public:

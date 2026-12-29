@@ -1,6 +1,15 @@
 #include "WebRequestQueue.hpp"
 
+#include <arc/time/Sleep.hpp>
+
 using namespace geode::prelude;
+
+// futures are lazy, so the request is only sent once the delay has passed
+static arc::Future<web::WebResponse> sendDelayed(web::WebFuture future, std::uint64_t delay)
+{
+	co_await arc::sleep(asp::Duration::fromMillis(delay));
+	co_return co_await std::move(future);
+}
 
 void WebRequestQueue::enqueue(Request req)
 {
@@ -9,27 +18,19 @@ void WebRequestQueue::enqueue(Request req)
 
 void WebRequestQueue::flush()
 {
-	static bool hasSlept = false;
+	if (m_is_running || m_requests.empty()) return;
 
-	if (m_requests.empty()) return;
-
-	auto [task, callback] = m_requests.front();
+	auto [future, callback] = std::move(m_requests.front());
 	m_requests.pop();
+	m_is_running = true;
 
-	task.listen([this, callback](auto res) {
-		callback(res);
-		this->flush();
+	async::spawn(
+		sendDelayed(std::move(future), m_sleep_time),
+		[this, callback = std::move(callback)](web::WebResponse res) mutable {
+			callback(std::move(res));
 
-		hasSlept = false;
-	},
-	[this](auto progress) {
-		if (!hasSlept)
-		{
-			hasSlept = true;
-			std::this_thread::sleep_for(std::chrono::milliseconds(m_sleep_time));
+			m_is_running = false;
+			this->flush();
 		}
-	},
-	[this] {
-		this->flush();
-	});
+	);
 }

@@ -2,12 +2,13 @@
 
 #include <matjson.hpp>
 #include <atomic>
+#include <functional>
 #include <string>
 
 #include <Geode/Enums.hpp>
 
 #include <Geode/utils/web.hpp>
-#include <Geode/loader/Event.hpp>
+#include <Geode/utils/async.hpp>
 
 #include <rtrp/responses/ListResponse.hpp>
 #include <rtrp/objects/LevelObject.hpp>
@@ -85,5 +86,5 @@ private:
 	
 	std::function<void()> m_finished_fetching_cb;
 
-	geode::EventListener<geode::utils::web::WebTask> m_main_listener;
+	geode::async::TaskHolder<geode::utils::web::WebResponse> m_main_listener;
 };

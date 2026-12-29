@@ -2,6 +2,10 @@
 
 #include <type_traits>
 #include <fstream>
+#include <bitset>
+
+#include <asp/fs.hpp>
+#include <filesystem>
 
 #include <Geode/loader/Mod.hpp>
 
@@ -34,7 +38,7 @@ namespace DataManager
 	namespace impl
 	{
 		template <typename ...Bools>
-		consteval std::bitset<sizeof...(Bools)> to_bitset(Bools... bools) requires(std::is_same_v<decltype(bools), bool> && ...)
+		consteval std::bitset<sizeof...(Bools)> to_bitset(Bools... bools) requires(std::is_same_v<Bools, bool> && ...)
 		{
 			std::size_t bits = 0;
 			std::size_t i = 0;
@@ -113,7 +117,7 @@ namespace DataManager
 		{
 			static const auto SAVE_DATA_DIR = geode::Mod::get()->getSaveDir();
 
-			std::ofstream saveDataFileIn(SAVE_DATA_DIR / "save_data.bin", std::ios::binary);
+			std::ofstream saveDataFileIn(std::filesystem::path((SAVE_DATA_DIR / "save_data.bin").native()), std::ios::binary);
 			std::size_t vecSize = value.playedLevels.size();
 
 			saveDataFileIn.write(reinterpret_cast<const char*>(&value), sizeof(value) - sizeof(value.playedLevels));
@@ -132,7 +136,7 @@ namespace DataManager
 
 			GameState fromDisk{};
 			std::size_t vecSize;
-			std::ifstream saveDataFileIn(SAVE_DATA_DIR / "save_data.bin", std::ios::binary);
+			std::ifstream saveDataFileIn(std::filesystem::path((SAVE_DATA_DIR / "save_data.bin").native()), std::ios::binary);
 
 			saveDataFileIn.seekg(0, std::ios::end);
 
@@ -150,7 +154,9 @@ namespace DataManager
 			if (std::abs(fromDisk.version - fromDiskVersion) >= 10)
 			{
 				geode::log::warn("Save data version mismatch: {} (savedata) != {} (current)", fromDiskVersion, GameState::VERSION);
-				std::filesystem::rename(SAVE_DATA_DIR / "save_data.bin", SAVE_DATA_DIR / "save_data_outdated.bin");
+				saveDataFileIn.close(); // an open file can't be renamed on Windows
+				if (auto res = asp::fs::rename(SAVE_DATA_DIR / "save_data.bin", SAVE_DATA_DIR / "save_data_outdated.bin"); res.isErr())
+					geode::log::warn("Failed to back up outdated save data: {}", res.unwrapErr());
 				writeGameState(fromDisk = GameState{});
 				return fromDisk;
 			}

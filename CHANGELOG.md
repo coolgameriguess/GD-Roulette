@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Target Geode version (v6.2.0)
+- Target Geometry Dash version (2.2091)
+- Optional Pages API dependency is now Pages API Continued (`raydeeux.pages_api`)
+- Web requests use Geode's new async API
+
+### Fixed
+
+- Outdated save data not being backed up on Windows
+
 ## [4.0.6] - 2026-01-29
 
 ### Fixed

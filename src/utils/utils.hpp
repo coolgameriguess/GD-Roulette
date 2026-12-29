@@ -4,8 +4,10 @@
 #include <vector>
 #include <chrono>
 
+#include <cocos2d.h>
 #include <Geode/binding/GJGameLevel.hpp>
 #include <Geode/binding/TextAlertPopup.hpp>
+#include <Geode/utils/general.hpp>
 
 #include <matjson.hpp>
 
@@ -65,7 +67,7 @@ namespace rl
 		{
 			auto now = std::chrono::system_clock::now();
 			auto timeNow = std::chrono::system_clock::to_time_t(now);
-			auto tm_local = fmt::localtime(timeNow);
+			auto tm_local = geode::localtime(timeNow);
 
 			return tm_local.tm_mon == 3 && tm_local.tm_mday == 1;
 		}

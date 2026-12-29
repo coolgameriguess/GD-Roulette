@@ -65,7 +65,7 @@ bool RLStatsAlertLayer::init(const GameState& gs)
 			gs.totalAttempts,
 			rl::utils::formatTime(gs.playTime)
 		),
-		"chatFont.fnt", 1.f, 350.f, { .5f, .5f }, 20.f, false
+		"chatFont.fnt", 1.f, 350.f, { .5f, .5f }, 20.f, false, 0
 	);
 	statsText->setPosition({ winSize.width / 2.f, (winSize.height / 2.f) + 5.f });
 	statsText->setID("stats-text");
@@ -119,7 +119,7 @@ void RLStatsAlertLayer::onLevelsPlayedButton(CCObject*)
 		{
 			auto buttonSprite = cell->m_button->getChildByType<ButtonSprite>(0);
 
-			buttonSprite->m_BGSprite->setColor({ 100, 100, 100 });
+			buttonSprite->m_bgSprite->setColor({ 100, 100, 100 });
 			buttonSprite->m_label->setColor({ 100, 100, 100 });
 
 			cell->m_button->setEnabled(false);
@@ -156,7 +156,7 @@ void RLStatsAlertLayer::onClose(CCObject*)
 	this->removeFromParentAndCleanup(true);
 }
 
-void RLStatsAlertLayer::keyDown(enumKeyCodes key)
+void RLStatsAlertLayer::keyDown(enumKeyCodes key, double)
 {
 	if (key == enumKeyCodes::KEY_Escape || key == enumKeyCodes::KEY_Enter)
 		onClose(nullptr);

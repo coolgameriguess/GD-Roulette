@@ -21,7 +21,7 @@ bool BaseCustomAlertLayer::createBasics(const BaseCustomAlertData& alertData)
 	else
 		m_mainLayer->setTouchPriority(alertData.priority);
 	// this is what FLAlertLayer::incrementForcePrio does
-	director->getTouchDispatcher()->registerForcePrio(this, 2);
+	director->getTouchDispatcher()->registerForcePrio(this, 2, 0);
 
 	CCSize winSize = director->getWinSize();
 	bg = cocos2d::extension::CCScale9Sprite::create(alertData.bgTextureName, alertData.bgRect);
@@ -62,7 +62,7 @@ void BaseCustomAlertLayer::createTitle(std::string text, float separatorScale, f
 }
 
 // overriden because clicking space crashes the game
-void BaseCustomAlertLayer::keyDown(enumKeyCodes key)
+void BaseCustomAlertLayer::keyDown(enumKeyCodes key, double)
 {
 	if (key == enumKeyCodes::KEY_Escape)
 		onClose(nullptr);

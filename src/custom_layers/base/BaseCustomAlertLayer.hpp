@@ -3,6 +3,8 @@
 #include <limits>
 #include <string>
 
+#include <cocos2d.h>
+#include <cocos-ext.h>
 #include <Geode/cocos/include/ccTypes.h>
 #include <Geode/cocos/cocoa/CCObject.h>
 #include <Geode/binding/FLAlertLayer.hpp>
@@ -26,7 +28,7 @@ public:
 	void createTitle(std::string, float = .75f, float = 1.f);
 
 	virtual void onClose(cocos2d::CCObject*) = 0;
-	virtual void keyDown(cocos2d::enumKeyCodes) override;
+	virtual void keyDown(cocos2d::enumKeyCodes, double) override;
 	virtual void keyBackClicked() override;
 
 	virtual ~BaseCustomAlertLayer() override;

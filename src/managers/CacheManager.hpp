@@ -1,6 +1,10 @@
 #pragma once
 
+#include <functional>
 #include <memory>
+#include <unordered_map>
+
+#include <asp/fs.hpp>
 
 #include <Geode/loader/Mod.hpp>
 #include <matjson.hpp>
@@ -115,7 +119,7 @@ public:
 private:
 	inline static constexpr auto CACHE_EXPIRY_TIME = 60 * 60 * 24 * 7; // every 7 days
 
-	std::filesystem::path m_cache_filepath;
+	asp::fs::Path m_cache_filepath;
 	matjson::Value m_cache;
 	std::unordered_map<CMKey, std::unique_ptr<CacheFunctionBase>> m_cache_functions;
 

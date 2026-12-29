@@ -1,32 +1,13 @@
 #include "CacheManager.hpp"
 
-#include <fstream>
+#include <Geode/loader/Log.hpp>
+#include <Geode/utils/file.hpp>
 
 CacheManager::CacheManager()
 	: m_cache_filepath(geode::Mod::get()->getSaveDir() / "cache.json")
 {
-	auto on_read_file_fail = [&] {
-		std::ofstream cacheFileWrite{ m_cache_filepath };
-		cacheFileWrite << "{}\n";
-		cacheFileWrite.close();
-	};
-
-	std::ifstream cacheFile(m_cache_filepath);
-
-	if (!cacheFile.is_open())
-	{
-		on_read_file_fail();
-		cacheFile.open(m_cache_filepath);
-	}
-
-	if (auto parsed = matjson::parse(cacheFile); parsed.isOk())
-		m_cache = parsed.unwrap();
-	else
-	{
-		cacheFile.close();
-		on_read_file_fail();
-		m_cache = {};
-	}
+	// a missing or corrupted cache is fine, it gets regenerated and saved later
+	m_cache = geode::utils::file::readJson(m_cache_filepath).unwrapOr(matjson::Value::object());
 }
 
 CacheManager::~CacheManager()
@@ -36,6 +17,6 @@ CacheManager::~CacheManager()
 
 void CacheManager::save()
 {
-	std::ofstream cacheFileWrite{ m_cache_filepath };
-	cacheFileWrite << m_cache.dump() << '\n';
+	if (auto res = geode::utils::file::writeString(m_cache_filepath, m_cache.dump() + '\n'); res.isErr())
+		geode::log::warn("Failed to save cache: {}", res.unwrapErr());
 }
